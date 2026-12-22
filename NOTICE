@@ -1,0 +1,9 @@
+Dos — offline-first Android AI voice assistant
+Copyright 2026 Darkhan Utebayev
+
+Licensed under the GNU Affero General Public License v3.0 (see LICENSE).
+
+Third-party components fetched at build time (not vendored):
+- llama.cpp (MIT) — https://github.com/ggml-org/llama.cpp
+- whisper.cpp (MIT) — https://github.com/ggml-org/whisper.cpp
+- Vosk (Apache-2.0) — https://alphacephei.com/vosk/

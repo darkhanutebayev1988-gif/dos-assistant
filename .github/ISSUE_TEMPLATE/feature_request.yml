@@ -1,0 +1,36 @@
+name: "Feature Request / Идея ұсыну / Предложить идею"
+description: "Suggest an idea for Dos · Dos үшін идея ұсыныңыз · Предложите идею для Dos"
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Write in Kazakh, Russian or English. / Рахмет! Қазақша, орысша немесе ағылшынша жазыңыз. / Спасибо! Пишите на казахском, русском или английском.
+  - type: textarea
+    id: idea
+    attributes:
+      label: "Your idea / Идеяңыз / Ваша идея"
+      description: "What should Dos do? / Dos не істеуі керек? / Что должен делать Dos?"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: "Why is it useful? / Неліктен пайдалы? / Почему это полезно?"
+  - type: textarea
+    id: example
+    attributes:
+      label: "Example phrase or situation / Мысал фраза немесе жағдай / Пример фразы или ситуации"
+      placeholder: "«Дос, ...»"
+  - type: dropdown
+    id: language
+    attributes:
+      label: "Language / Тіл / Язык"
+      options: ["Қазақша", "Русский", "English", "Other"]
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: "Security / Қауіпсіздік / Безопасность"
+      options:
+        - label: "This idea does not require INTERNET in the core app, opening banking apps, or skipping biometric confirmation. / Бұл идея core қолданбасына INTERNET, банк қолданбаларын ашу немесе биометрияны айналып өтуді қажет етпейді. / Эта идея не требует INTERNET в core, открытия банковских приложений или обхода биометрии."

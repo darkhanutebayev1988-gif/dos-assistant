@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gateway_app_name">Көмекші шлюзі</string>
+    <string name="gateway_info">Бұл қолданбада тек INTERNET рұқсаты бар. Ол телефонда ешқандай әрекет жасай алмайды: SMS, қоңырау, контактілерге қолы жетпейді. Ол тек офлайн көмекші жіберген, сіз рұқсат берген анонимді мәтінді ИИ-ге апарып, жауап мәтінін қайтарады. API кілттері Android Keystore арқылы шифрланып сақталады.</string>
+    <string name="gateway_api_key">API кілті</string>
+    <string name="gateway_model">Модель (бос болса — әдепкі)</string>
+    <string name="gateway_save">Сақтау</string>
+    <string name="gateway_saved">Сақталды</string>
+    <string name="gateway_clear">Кілтті өшіру</string>
+    <string name="gateway_key_set">Кілт сақталған ✓ %1$s</string>
+    <string name="gateway_model_line">Модель: %1$s</string>
+    <string name="gateway_model_default">әдепкі</string>
+    <string name="gateway_key_missing">Кілт енгізілмеген</string>
+</resources>

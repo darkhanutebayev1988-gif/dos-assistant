@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gateway_app_name">Assistant Gateway</string>
+    <string name="gateway_info">This app has only the INTERNET permission. It cannot do anything on the phone: no SMS, calls or contacts. It only forwards anonymized text that the offline assistant sent and you approved to a cloud AI, and returns the reply text. API keys are encrypted with the Android Keystore.</string>
+    <string name="gateway_api_key">API key</string>
+    <string name="gateway_model">Model (empty = default)</string>
+    <string name="gateway_save">Save</string>
+    <string name="gateway_saved">Saved</string>
+    <string name="gateway_clear">Delete key</string>
+    <string name="gateway_key_set">Key saved ✓ %1$s</string>
+    <string name="gateway_model_line">Model: %1$s</string>
+    <string name="gateway_model_default">default</string>
+    <string name="gateway_key_missing">No key entered</string>
+</resources>

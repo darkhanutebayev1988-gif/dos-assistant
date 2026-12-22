@@ -1,0 +1,38 @@
+name: "Bug Report / Қате туралы хабарлау / Сообщить об ошибке"
+description: "Report a problem · Мәселе туралы хабарлаңыз · Сообщите о проблеме"
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not post real SMS codes, passwords, API keys or personal phone numbers. / Нақты SMS кодтарын, құпиясөздерді, API кілттерін немесе жеке нөмірлерді жазбаңыз. / Не публикуйте настоящие SMS-коды, пароли, API-ключи или личные номера.
+        Security issues: use private vulnerability reporting (see SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: "Dos version / Dos нұсқасы / Версия Dos"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: "Phone and Android version / Телефон және Android нұсқасы / Телефон и версия Android"
+      placeholder: "Xiaomi, Android 13"
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: "Voice language / Дауыс тілі / Язык голоса"
+      options: ["Қазақша", "Русский", "English"]
+  - type: textarea
+    id: steps
+    attributes:
+      label: "What happened? Steps / Не болды? Қадамдар / Что произошло? Шаги"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "What did you expect? / Не күттіңіз? / Что вы ожидали?"

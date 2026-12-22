@@ -1,0 +1,48 @@
+# Gradle / Android build output
+.gradle/
+build/
+**/build/
+.cxx/
+**/.cxx/
+.kotlin/
+captures/
+.externalNativeBuild/
+
+# Local SDK config
+local.properties
+
+# Signing keys and secrets — never commit
+*.jks
+*.keystore
+signing.properties
+keystore.properties
+*.pem
+*.p12
+*.env
+.env*
+
+# Build artifacts
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+
+# Native sources fetched by tools/fetch_*.sh
+third_party/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs / temp
+*.log
+*.tmp
+*~

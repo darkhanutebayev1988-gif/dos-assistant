@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared by core and gateway. Only same-signature apps may bind the gateway. No INTERNET here. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <permission
+        android:name="kz.utebayev.offlineassistant.permission.USE_GATEWAY"
+        android:protectionLevel="signature" />
+</manifest>
