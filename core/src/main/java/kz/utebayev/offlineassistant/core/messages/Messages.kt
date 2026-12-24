@@ -45,7 +45,7 @@ object IncomingFilter {
     private val SUMMARY = rxI("^\\d+\\s+(?:new\\s+messages?|жаңа\\s+хабарлама|нов(?:ых|ое)\\s+сообщ)")
 
     fun looksLikeCode(text: String): Boolean =
-        SecretGuard.containsSecret(text) || (CODE_WORDS.containsMatchIn(text) && SHORT_NUMBER.containsMatchIn(text))
+        SecretGuard.containsSecret(text) || kz.utebayev.offlineassistant.core.security.ScamAlertFormat.containsSecret(text) || (CODE_WORDS.containsMatchIn(text) && SHORT_NUMBER.containsMatchIn(text))
 
     fun decide(pkg: String, sender: String?, text: String?, allowlist: Set<String>, denylist: BankingDenylist): FilterResult {
         if (denylist.isDenied(pkg, null)) return FilterResult.Skip("banking_app")
@@ -54,7 +54,7 @@ object IncomingFilter {
         if (t.isEmpty() || sender.isNullOrBlank()) return FilterResult.Skip("empty")
         if (SUMMARY.containsMatchIn(t)) return FilterResult.Skip("summary")
         if (looksLikeCode(t)) return FilterResult.Skip("code")
-        return FilterResult.Announce(ScamDetector.analyze(t))
+        return FilterResult.Announce(ScamDetector.analyze(t, sender))
     }
 }
 
@@ -83,7 +83,7 @@ object KazakhGrammar {
 object Announcement {
     fun text(sender: String, app: String, body: String, readText: Boolean = true): String {
         val head = KazakhGrammar.ablative(sender) + " " + app + " хабары"
-        return if (readText) head + ": " + body.take(300) else head + " келді"
+        return if (readText) head + ": " + kz.utebayev.offlineassistant.core.security.ScamAlertFormat.redactSecrets(body).take(300) else head + " келді"
     }
 }
 

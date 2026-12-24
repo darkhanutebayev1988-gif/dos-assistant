@@ -36,7 +36,7 @@ object ScamDetector {
         // Phase 1 (#2): fake delivery / customs
         Rule("kk: сәлемдеме/кеден", "(?:сәлемдеме|жеткізу|посылка)(?:[\\s\\S]{0,60})(?:кеден|баж|ұстал|кешіктіріл|мекенжай[\\p{L}]*\\s+(?:қате|дұрыс\\s+емес)|жеткізу\\s+ақы)", 3),
         Rule("ru: посылка/таможня", "(?:посылк|посыл|отправлени|доставк)[\\p{L}\\p{N}_]*[\\s\\S]{0,60}?(?:таможн|задержан|удержан|адрес\\s+(?:указан\\s+)?(?:неверн|некорректн|неполн)|не\\s+удалось\\s+доставить|ожидает\\s+оплат)", 3),
-        Rule("en: parcel/customs", "(?:parcel|package|delivery|shipment)[\\s\\S]{0,60}?(?:customs|on\\s+hold|held|address\\s+(?:is\\s+)?(?:incorrect|incomplete|invalid)|delivery\\s+fee|failed\\s+delivery|unable\\s+to\\s+deliver)", 3),
+        Rule("en: parcel/customs", "(?:parcel|package|delivery|shipment)[\\s\\S]{0,60}?(?:customs|on\\s+hold|held|address\\s+(?:is\\s+)?(?:incorrect|incomplete)|delivery\\s+fee)", 3),
         Rule("pay fee link", "(?:төлеңіз|оплатите|оплатить|pay)\\s*[\\s\\S]{0,40}?(?:https?://|www\\.|\\.(?:kz|ru|com|xyz|top|info)/)", 2),
         // Phase 1 (#2): government / tax / fines / eGov impersonation
         Rule("kk: салық/айыппұл", "(?:салық|айыппұл|берешек)[\\p{L}\\p{N}_]*[\\s\\S]{0,50}?(?:төлеңіз|төлеу керек|төлемесе|өтеңіз|өтемесе|қарыз)", 3),
@@ -51,15 +51,88 @@ object ScamDetector {
         Rule("confirm identity", "(?:растаңыз|растау\\s+үшін|подтвердите\\s+(?:личность|данные|аккаунт)|confirm\\s+(?:your\\s+)?(?:identity|account|details)|verify\\s+your\\s+(?:account|identity))", 2),
     )
 
-    fun analyze(text: String): ScamVerdict {
+    // ---- Phase 3 additions -------------------------------------------------------------------------------------
+
+    /** Rules that mean "someone asks you to hand over a code". A negated form ("не сообщайте код") is a bank warning, not a request. */
+    private val CODE_REQUEST_RULES = setOf("ru: назовите код", "kk: кодты айтыңыз", "en: share the code", "ru: код из СМС")
+    private val NEGATION_BEFORE = rxI("(?:^|[^\\p{L}])(?:не|никогда\\s+не|ешкімге|never|do\\s+not|don't|not)\\s+(?:\\p{L}+\\s+){0,1}$")
+
+    /** Phase 3: extra ways of asking for a code that the original rules missed. */
+    private val EXTRA_CODE_REQUEST = listOf(
+        Rule("ru: сообщите код оператору", "(?<!не\\s)(?:сообщ|назов|продикт|скаж|отправ|переда)[\\p{L}\\p{N}_]*\\s+(?:его|её|ее|этот|код)\\s+(?:\\p{L}+\\s+){0,2}?(?:оператор|сотрудник|менеджер|специалист)", 5),
+        Rule("kk: кодты хабарлаңыз", "(?:код|құпиясөз)[\\p{L}]*\\s+(?:\\p{L}+\\s+){0,2}?(?:операторға|қызметкерге|маманға)\\s+(?:\\p{L}+\\s+){0,1}?(?:айт|хабарла|жібер)", 5),
+        Rule("en: reply with the code", "(?:reply|respond)\\s+with\\s+(?:the\\s+|your\\s+)?(?:code|otp|pin)", 5),
+    )
+
+    private const val BRANDS = "(?:kaspi|kaspy|kasp1|halyk|halik|homebank|egov|e-gov|jusan|freedom|forte|bcc|kazpost|qazpost|enpf)"
+    private const val RISKY_TLD = "(?:xyz|top|online|site|click|icu|shop|info|live|buzz|cfd|sbs|bond|cyou|rest|monster|quest|lol|fun|space|website|link|club|work|tk|ml|ga|cf|gq)"
+    /** Look-alike domains: a bank / eGov name inside a domain on a cheap or unusual TLD (kaspi-kz.xyz, egov-kz.top, kaspi.kz-bonus.site). */
+    private val LOOKALIKE = rxI("(?<![\\p{L}\\p{N}])(?:[a-z0-9-]+\\.)*" + BRANDS + "[a-z0-9.-]*\\." + RISKY_TLD + "(?![a-z])")
+    /** Punycode (IDN homograph) domains, e.g. xn--80ak6aa92e.com. */
+    private val PUNYCODE = rxI("(?<![a-z0-9])xn--[a-z0-9-]{2,}")
+    /** Any link, including bare domains on risky TLDs and shorteners. */
+    private val ANY_LINK = rxI("(?:https?://|www\\.)\\S+|(?:bit\\.ly|clck\\.ru|tinyurl\\.com|cutt\\.ly|goo\\.su|is\\.gd|t\\.co)/|(?<![\\p{L}\\p{N}@])[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\." + RISKY_TLD + "(?![a-z])")
+
+    private val URGENCY = rxI("(?:шұғыл|шугыл|дереу|тез\\s+арада|жедел|срочно|немедленно|сейчас\\s+же|urgent|immediately|right\\s+now|в\\s+течение\\s+\\d+\\s+(?:час|минут)|\\d+\\s+(?:сағат|минут)\\s+ішінде)")
+    private val MONEY_REQUEST = rxI("(?:перевед|перевод[\\p{L}]*\\s+(?:деньги|средства)|оплат|пополн|аудар|төлеңіз|толениз|аударыңыз|transfer|pay(?![a-z])|send\\s+money|реквизит|номер\\s+карты|карта\\s+нөмір)")
+    private val CODE_WORD = rxI("(?<!\\p{L})(?:код|коды|code|otp|пароль|құпиясөз|құпия\\s+сөз|cvv|cvc|пин|pin)(?!\\p{L})")
+
+    /** Sender names that pretend to be a bank or government service but are not the official short names. */
+    private val OFFICIAL_SENDERS = setOf("kaspi", "kaspi.kz", "kaspibank", "halyk", "halykbank", "homebank", "egov", "egov.kz", "1414", "jusan", "freedom", "forte", "bcc", "bcc.kz", "kazpost")
+    private val SENDER_BRAND = rxI(BRANDS + "|gov|bank|банк|налог|police|полиц")
+
+    private fun negated(t: String, start: Int): Boolean {
+        val from = maxOf(0, start - 30)
+        return NEGATION_BEFORE.containsMatchIn(t.substring(from, start))
+    }
+
+    private fun ruleHits(rule: Rule, t: String): Boolean {
+        val ms = rule.regex.findAll(t).toList()
+        if (ms.isEmpty()) return false
+        if (rule.id !in CODE_REQUEST_RULES) return true
+        // Count only if at least one occurrence is not negated.
+        return ms.any { !negated(t, it.range.first) }
+    }
+
+    fun analyze(text: String): ScamVerdict = analyze(text, null)
+
+    /**
+     * Phase 3: [sender] is the SMS originating address / sender name (optional). A sender that uses a bank or eGov name
+     * but is not one of the official sender names adds a spoofing signal; it never raises the level on its own.
+     */
+    fun analyze(text: String, sender: String?): ScamVerdict {
         val t = text.replace('ё', 'е').replace('Ё', 'Е')
-        val hits = rules.filter { it.regex.containsMatchIn(t) }
-        val score = hits.sumOf { it.weight }
+        val reasons = mutableListOf<String>()
+        var score = 0
+        for (r in rules) if (ruleHits(r, t)) { score += r.weight; reasons += r.id }
+        for (r in EXTRA_CODE_REQUEST) if (r.regex.containsMatchIn(t) && reasons.none { it in CODE_REQUEST_RULES }) { score += r.weight; reasons += r.id }
+
+        val lookalike = LOOKALIKE.containsMatchIn(t)
+        val puny = PUNYCODE.containsMatchIn(t)
+        if (lookalike) { score += 3; reasons += "lookalike link" }
+        if (puny) { score += 3; reasons += "punycode link" }
+
+        val link = lookalike || puny || ANY_LINK.containsMatchIn(t) || "link" in reasons
+        val urgent = URGENCY.containsMatchIn(t)
+        val asksCode = reasons.any { it in CODE_REQUEST_RULES || it.endsWith("оператору") || it.endsWith("хабарлаңыз") || it.endsWith("the code") } ||
+            EXTRA_CODE_REQUEST.any { it.regex.containsMatchIn(t) }
+        val money = MONEY_REQUEST.containsMatchIn(t)
+        if (link && urgent && (asksCode || money || CODE_WORD.containsMatchIn(t))) {
+            score = maxOf(score, 5) + 1
+            reasons += "combo: link + urgency + code/money"
+        }
+
+        val s = sender?.trim()?.lowercase().orEmpty()
+        if (s.isNotEmpty() && !s.all { it.isDigit() || it == '+' } && s !in OFFICIAL_SENDERS && SENDER_BRAND.containsMatchIn(s)) {
+            score += 2
+            reasons += "sender spoofing"
+        }
+
         val level = when {
             score >= 5 -> ScamLevel.HIGH
             score >= 3 -> ScamLevel.SUSPICIOUS
             else -> ScamLevel.NONE
         }
-        return ScamVerdict(score, level, hits.map { it.id })
+        return ScamVerdict(score, level, reasons)
     }
 }

@@ -30,11 +30,11 @@ class SmsReceiver : BroadcastReceiver() {
         if (!CoreSettings(context).scamWarnings) return
         val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent) ?: return
         val body = messages.joinToString("") { it.messageBody ?: "" }
-        val v = ScamDetector.analyze(body)
-        if (v.level == ScamLevel.NONE) return
-        val lc = kz.utebayev.offlineassistant.core.android.AppLang.context(context)
         val rawSender = messages.firstOrNull()?.displayOriginatingAddress?.takeIf { it.isNotBlank() }
             ?: messages.firstOrNull()?.originatingAddress
+        val v = ScamDetector.analyze(body, rawSender)
+        if (v.level == ScamLevel.NONE) return
+        val lc = kz.utebayev.offlineassistant.core.android.AppLang.context(context)
         val sender = ScamAlertFormat.cleanSender(rawSender, lc.getString(R.string.scam_unknown_sender))
         val now = System.currentTimeMillis()
         val payload = ScamAlertFormat.ScamAlertPayload(sender, ScamAlertFormat.preview(body), v.level, v.reasons, now)
