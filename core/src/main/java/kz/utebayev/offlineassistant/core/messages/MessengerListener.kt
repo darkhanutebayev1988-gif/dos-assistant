@@ -55,7 +55,7 @@ class MessengerListener : NotificationListenerService() {
         audit(if (settings.announceEnabled) "announced" else "received_not_announced", "app=" + m.app + "; sender=" + m.sender + "; chars=" + m.text.length + "; scam=" + m.scam.level + "; reply=" + (reply != null))
         if (settings.announceEnabled && settings.ttsEnabled && !SpeechActivity.micActive) {
             val sp = speaker(settings)
-            sp.speak(Announcement.text(m.sender, m.app, m.text, settings.announceReadText))
+            sp.speak(Announcement.text(m.sender, m.app, m.text, settings.announceReadText && !callActive()))
             if (Inbox.isWarning(m)) sp.speak(kz.utebayev.offlineassistant.core.android.AppLang.context(this).getString(R.string.tts_scam_alert))
         }
     }
@@ -63,6 +63,12 @@ class MessengerListener : NotificationListenerService() {
     private fun speaker(s: CoreSettings): TtsSpeaker = tts ?: TtsSpeaker(this, when (s.voiceLang) {
         "ru" -> VoiceLanguage.RUSSIAN; "en" -> VoiceLanguage.ENGLISH; else -> VoiceLanguage.KAZAKH
     }) {}.also { tts = it }
+
+    /** Phase 3: true while a cellular or VoIP call is active, so message text is not read aloud to bystanders. */
+    private fun callActive(): Boolean = runCatching {
+        val am = getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+        am.mode == android.media.AudioManager.MODE_IN_CALL || am.mode == android.media.AudioManager.MODE_IN_COMMUNICATION
+    }.getOrDefault(false)
 
     private fun audit(ev: String, detail: String) {
         scope.launch { runCatching { AuditLogger.get(applicationContext).log("messages", ev, detail) } }

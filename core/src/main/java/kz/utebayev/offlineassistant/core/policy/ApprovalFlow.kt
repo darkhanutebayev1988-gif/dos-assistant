@@ -25,7 +25,10 @@ class ApprovalFlow(private val anonymizer: Anonymizer) {
     fun prepare(ownerPrompt: String, providerId: String, requestId: String = UUID.randomUUID().toString()): PrepareResult {
         val trimmed = ownerPrompt.trim()
         if (trimmed.isEmpty()) return PrepareResult.Empty
-        val a = anonymizer.anonymize(trimmed.take(4000))
+        val head = trimmed.take(4000)
+        // Phase 3: anything that looks like an OTP / PIN / CVV / card / IBAN is refused before it could leave the phone.
+        if (SecretGuard.containsSecret(head) || kz.utebayev.offlineassistant.core.security.ScamAlertFormat.containsSecret(head)) return PrepareResult.ContainsSecret
+        val a = anonymizer.anonymize(kz.utebayev.offlineassistant.core.security.ScamAlertFormat.redactSecrets(head))
         if (SecretGuard.containsSecret(a.text)) return PrepareResult.ContainsSecret
         return PrepareResult.Ready(OutgoingPreview(requestId, providerId, a))
     }

@@ -592,7 +592,7 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
         }
         val fmt = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
         info(s(R.string.msg_list_title) + "\n" + list.takeLast(10).joinToString("\n") {
-            "• " + fmt.format(java.util.Date(it.timeMs)) + " " + it.sender + " (" + it.app + "): " + it.text.take(120)
+            "• " + fmt.format(java.util.Date(it.timeMs)) + " " + it.sender + " (" + it.app + "): " + kz.utebayev.offlineassistant.core.security.ScamAlertFormat.redactSecrets(it.text).take(120)
         })
         log("messages", "listed", "count=" + list.size)
         noteSuccess(LocalIntent.ListMessages)
