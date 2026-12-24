@@ -15,7 +15,7 @@ object AlarmPhrase {
     private val NOON = setOf("түскі", "түсте", "днём", "днем", "дня")
     private val ALARM = Regex("^(?:оят\\p{L}*|оятқыш\\p{L}*|будильник\\p{L}*|разбуди\\p{L}*|alarm|wake)$", RegexOption.IGNORE_CASE)
     private val FILLER = Regex("^(?:қой|қойшы|қойыңыз|қойыңызшы|қою|қойып|берші|беріңіз|тұрғыз\\p{L}*|постав\\p{L}*|сделай\\p{L}*|set|make|put|please|пожалуйста|мені|маған|меня|мне|me|me)$", RegexOption.IGNORE_CASE)
-    private val MARK = Regex("^(?:сағат|час|часов|часа|в|на|к|at|for|ға|ге)$", RegexOption.IGNORE_CASE)
+    private val MARK = Regex("^(?:сағат|час|часов|часа|в|на|к|at|for|ға|ге|де|да|те|та|қа|ке)$", RegexOption.IGNORE_CASE)
     private val TIME = Regex("^(\\d{1,2})(?::(\\d{2}))?(-?(?:ға|ге|қа|ке|да|де|та|те))?$", RegexOption.IGNORE_CASE)
     private val HALF = Regex("^жарым(?:да|де)?$", RegexOption.IGNORE_CASE)
 

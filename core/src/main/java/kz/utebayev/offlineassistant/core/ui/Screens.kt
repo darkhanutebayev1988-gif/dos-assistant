@@ -758,7 +758,7 @@ fun WakeMuteControl(vm: AssistantViewModel) {
     val dos = LocalDos.current
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            if (muted) stringResource(R.string.wake_quick_muted, kz.utebayev.offlineassistant.core.voice.WakeMute.clock(vm.wakeMutedUntil))
+            if (muted) stringResource(R.string.wake_quick_muted, uiDative(kz.utebayev.offlineassistant.core.voice.WakeMute.clock(vm.wakeMutedUntil)))
             else stringResource(R.string.wake_quick_on, vm.wakePhrasesShown().firstOrNull() ?: ""),
             style = MaterialTheme.typography.labelMedium, color = if (muted) dos.gold else MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -841,20 +841,25 @@ private fun OwnerVoiceSettings(vm: AssistantViewModel, biometric: BiometricGate)
     }
 }
 
+/** Phase 2: Kazakh replies add the harmonized dative ending (-ға/-ге/-қа/-ке) to a name or clock time; ru/en unchanged. */
+@Composable
+private fun uiDative(word: String): String =
+    kz.utebayev.offlineassistant.core.voice.KkHarmony.dativeArg(kz.utebayev.offlineassistant.core.android.AppLang.current(LocalContext.current), word)
+
 @Composable
 private fun ReplyDraftCard(item: ChatItem.ReplyDraft, vm: AssistantViewModel, biometric: BiometricGate) {
     var text by remember(item.id) { mutableStateOf(item.text) }
     var remember by remember(item.id) { mutableStateOf(false) }
-    val subtitle = stringResource(R.string.biometric_subtitle_reply, item.sender)
+    val subtitle = stringResource(R.string.biometric_subtitle_reply, uiDative(item.sender))
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.msg_reply_title, item.sender, item.app), style = MaterialTheme.typography.labelMedium)
-            if (item.sent) { Text(item.text); Text(stringResource(R.string.msg_reply_sent, item.sender)) }
+            Text(stringResource(R.string.msg_reply_title, uiDative(item.sender), item.app), style = MaterialTheme.typography.labelMedium)
+            if (item.sent) { Text(item.text); Text(stringResource(R.string.msg_reply_sent, uiDative(item.sender))) }
             else {
                 OutlinedTextField(value = text, onValueChange = { text = it }, modifier = Modifier.fillMaxWidth())
                 if (item.needsBiometric && item.grantable) Row(verticalAlignment = Alignment.CenterVertically) {
                     Switch(checked = remember, onCheckedChange = { remember = it }); Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.msg_reply_remember, item.sender), style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.msg_reply_remember, uiDative(item.sender)), style = MaterialTheme.typography.bodySmall)
                 }
                 Text(stringResource(if (item.needsBiometric) R.string.msg_reply_needs_fp else R.string.msg_reply_granted), style = MaterialTheme.typography.bodySmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

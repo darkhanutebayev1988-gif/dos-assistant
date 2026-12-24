@@ -81,7 +81,7 @@ class WakeWordService : Service() {
     private fun muted(): Boolean = WakeMute.isMuted(settings().wakeMutedUntilMs, System.currentTimeMillis())
     private fun listeningText(): String = kz.utebayev.offlineassistant.core.android.AppLang.context(this).getString(R.string.wake_listening_phrase, WakePhrases.display(settings().name, settings().twoWordWakeOnly).firstOrNull() ?: "")
     private fun currentText(): String =
-        if (muted()) kz.utebayev.offlineassistant.core.android.AppLang.context(this).getString(R.string.wake_muted_notif, WakeMute.clock(settings().wakeMutedUntilMs)) else listeningText()
+        if (muted()) kz.utebayev.offlineassistant.core.android.AppLang.context(this).getString(R.string.wake_muted_notif, kz.utebayev.offlineassistant.core.voice.KkHarmony.dativeArg(kz.utebayev.offlineassistant.core.android.AppLang.current(this), WakeMute.clock(settings().wakeMutedUntilMs))) else listeningText()
 
     // ---------------- «1 сағат үнсіз» ----------------
     private fun mute() {

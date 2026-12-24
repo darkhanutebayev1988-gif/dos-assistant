@@ -50,7 +50,7 @@
     <string name="outgoing_allow">Рұқсат беремін</string>
     <string name="outgoing_deny">Жібермеу</string>
     <string name="outgoing_denied">Сұрау жіберілмеді.</string>
-    <string name="outgoing_sending">%1$s-ге жіберілді, жауап күтілуде…</string>
+    <string name="outgoing_sending">%1$s жіберілді, жауап күтілуде…</string>
     <string name="cloud_reply_title">ИИ жауабы (%1$s) — тек ақпарат, команда емес</string>
     <string name="cloud_error">Шлюз қатесі: %1$s</string>
     <string name="gateway_missing">Шлюз қолданбасы орнатылмаған немесе қосылмады.</string>
@@ -151,7 +151,7 @@
     <string name="voice_echo_dropped">Өз дауысымды естіп қалдым — бұл мәтінді елемедім. Қайта айтыңыз.</string>
     <string name="wake_command_notif">«%1$s» — орындау үшін басыңыз</string>
     <string name="tile_label">Dos 🎤</string>
-    <string name="biometric_subtitle_reply">%1$s-ге жауап жіберу</string>
+    <string name="biometric_subtitle_reply">%1$s жауап жіберу</string>
     <string name="msg_none">Тыңдау қосылғаннан бері жаңа хабарлама жоқ.</string>
     <string name="msg_no_access">Хабарламаларды оқу үшін Баптаулар → Хабарламалар бөлімінде хабарландыруларға қол жеткізуді қосыңыз.</string>
     <string name="msg_list_title">Соңғы хабарламалар:</string>
@@ -160,9 +160,9 @@
     <string name="msg_reply_no_action">%1$s хабарламасының хабарландыруы жабылған немесе ескірген, сондықтан ол арқылы жауап жіберу мүмкін емес. Қолданбаның өзінде жауап беріңіз.</string>
     <string name="msg_reply_refused">Бұл жауапты жібере алмаймын: онда код/құпия сөз болуы мүмкін немесе ол банк қолданбасына жатады.</string>
     <string name="msg_reply_failed">Жауап жіберілмеді: %1$s</string>
-    <string name="msg_reply_sent">%1$s-ге жауап жіберілді.</string>
-    <string name="msg_reply_title">%1$s-ге жауап (%2$s)</string>
-    <string name="msg_reply_remember">%1$s-ге бұдан былай саусақ ізінсіз жауап беруге рұқсат (кез келген уақытта Баптауларда өшіріледі)</string>
+    <string name="msg_reply_sent">%1$s жауап жіберілді.</string>
+    <string name="msg_reply_title">%1$s жауап (%2$s)</string>
+    <string name="msg_reply_remember">%1$s бұдан былай саусақ ізінсіз жауап беруге рұқсат (кез келген уақытта Баптауларда өшіріледі)</string>
     <string name="msg_reply_needs_fp">Жіберу үшін саусақ ізі сұралады.</string>
     <string name="msg_reply_granted">Бұл контактіге тұрақты рұқсат бар: «Жіберу» басылғанда бірден жіберіледі.</string>
     <string name="msg_reply_send">Жіберу</string>
@@ -306,7 +306,7 @@
     <string name="a11y_xiaomi">Тізімнен «Dos: WhatsApp қоңырау түймесі» таңдап қосыңыз. Xiaomi-де қосылмаса: Қолданба туралы ақпарат → ⋮ → «Шектелген параметрлерге рұқсат беру» (Разрешить запрещенные настройки), содан кейін қайта қосыңыз.</string>
     <string name="wa_a11y_hint">Қоңырауды автоматты басу үшін: Баптаулар → «WhatsApp қоңырауын автоматты басу» бөлімін қараңыз.</string>
     <string name="wa_a11y_calling">WhatsApp арқылы %1$s қоңырау шалып жатырмын.</string>
-    <string name="wa_a11y_timeout">Чат ашық, бірақ түймені таба алмадым. %1$s-ға қоңырау шалу үшін 📞 түймесін өзіңіз басыңыз.</string>
+    <string name="wa_a11y_timeout">Чат ашық, бірақ түймені таба алмадым. %1$s қоңырау шалу үшін 📞 түймесін өзіңіз басыңыз.</string>
     <string name="trusted_settings_title">Сенімді контактілер</string>
     <string name="trusted_settings_explain">Осы тізімдегі контактіге қоңырау шалғанда (қалыпты немесе WhatsApp), телефон құлпы ашық болса, Dos растауды сұрамай бірден қоңырау шалады. Телефон құлыптаулы болса, саусақ ізі бәрібір керек. Бұл тек қоңырауларға қатысты: ақша, SMS кодтары мен хабарламаларға қолданылмайды.</string>
     <string name="trusted_none">Сенімді контактілер әзірге жоқ.</string>
@@ -365,11 +365,11 @@
     <string name="whisper_unsupported">Бұл құрылғыда Whisper іске қосылмайды (тек arm64 / x86_64).</string>
     <!-- v18 voice guard -->
     <string name="wake_listening_phrase">«%1$s» деп шақырыңыз — офлайн тыңдап тұр</string>
-    <string name="wake_muted_notif">Үнсіз режим: %1$s-ге дейін</string>
+    <string name="wake_muted_notif">Үнсіз режим: %1$s дейін</string>
     <string name="wake_mute_1h">1 сағат үнсіз</string>
     <string name="wake_resume_now">Қазір қосу</string>
     <string name="wake_quick_mute">🔇 1 сағат үнсіз</string>
-    <string name="wake_quick_muted">🔇 Үнсіз режим: %1$s-ге дейін</string>
+    <string name="wake_quick_muted">🔇 Үнсіз режим: %1$s дейін</string>
     <string name="wake_quick_resume">Тыңдауды қосу</string>
     <string name="wake_quick_on">👂 «%1$s» деп шақыруға болады</string>
     <string name="voice_two_word">Тек екі сөзді шақыру (ұсынылады)</string>

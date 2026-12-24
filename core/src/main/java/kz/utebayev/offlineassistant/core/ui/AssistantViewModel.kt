@@ -629,7 +629,7 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
             log("messages", if (ok) "reply_sent" else "reply_failed", "to=" + item.sender + "; app=" + item.app + "; chars=" + body.length + "; biometric=" + biometricPassed)
             if (ok) {
                 replace(item.id) { (it as ChatItem.ReplyDraft).copy(text = body, sent = true) }
-                info(s(R.string.msg_reply_sent, item.sender))
+                info(s(R.string.msg_reply_sent, kz.utebayev.offlineassistant.core.voice.KkHarmony.dativeArg(replyLang, item.sender)))
                 noteSuccess(LocalIntent.ReplyMessage(null, body))
                 if (remember && biometricPassed && item.grantable) {
                     grants.grant(GrantKind.DICTATED_REPLY, item.sender, System.currentTimeMillis()); grantStore.save(grants); grantsVersion++
@@ -1404,7 +1404,7 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
                 sess.assist = 0
                 kz.utebayev.offlineassistant.core.contacts.CallAssist.token.disarm()
                 log("a11y", "timeout", "")
-                info(s(R.string.wa_a11y_timeout, sess.item.name), true)
+                info(s(R.string.wa_a11y_timeout, kz.utebayev.offlineassistant.core.voice.KkHarmony.dativeArg(replyLang, sess.item.name)), true)
             }
         }, 8500)
     }
@@ -1982,7 +1982,7 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun approveCloud(item: ChatItem.PendingCloud) {
-        replace(item.id) { ChatItem.Info(it.id, s(R.string.outgoing_sending, item.preview.providerId)) }
+        replace(item.id) { ChatItem.Info(it.id, s(R.string.outgoing_sending, kz.utebayev.offlineassistant.core.voice.KkHarmony.dativeArg(replyLang, providerLabel(item.preview.providerId)))) }
         sendApproved(item.preview, item.smsDraftId, auto = false)
     }
 

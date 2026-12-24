@@ -5,7 +5,7 @@ import kz.utebayev.offlineassistant.core.util.rxI
 /** Rule-based local intents (Kazakh, Russian, English). Stage 3 can add a local LLM behind LocalLlm. */
 class IntentParser {
     fun parse(raw: String): LocalIntent? {
-        val text = CommandNorm.normalize(CommandFuzzy.fix(kz.utebayev.offlineassistant.core.voice.BuiltinCorrections.apply(kz.utebayev.offlineassistant.core.voice.VoiceText.normalize(raw))))
+        val text = CommandNorm.normalize(CommandFuzzy.fix(kz.utebayev.offlineassistant.core.voice.BuiltinCorrections.apply(kz.utebayev.offlineassistant.core.voice.KazakhLetters.apply(kz.utebayev.offlineassistant.core.voice.VoiceText.normalize(raw)))))
         if (text.isEmpty()) return null
         if (text in HELP_WORDS || raw.trim() == "?") return LocalIntent.Help
         if (text in ASK_WORDS) return LocalIntent.AskNeedsQuestion
@@ -45,6 +45,16 @@ class IntentParser {
         ASK.matchEntire(orig)?.let { return LocalIntent.AskCloud(it.groupValues[1].trim()) }
         CHECK.matchEntire(orig)?.let { return LocalIntent.CheckScam(it.groupValues[1].trim()) }
         AlarmPhrase.full(text)?.let { return LocalIntent.SetAlarm(it.hour, it.minute, null) }
+        // Phase 2: «ертең сағат сегізде оят» — drop the day marker «ертең» and parse the alarm again.
+        KazakhTime.stripDayMarker(text)?.let { rest ->
+            AlarmPhrase.full(rest)?.let { return LocalIntent.SetAlarm(it.hour, it.minute, null) }
+            ALARM_KK.matchEntire(rest)?.let { m ->
+                var h = numeral(m.groupValues[2]) ?: return@let
+                val min = if (m.groupValues[3].isNotEmpty()) 30 else 0
+                if (m.groupValues[1].isNotEmpty() && h in 1..11) h += 12
+                if (h in 0..23) return LocalIntent.SetAlarm(h, min, null)
+            }
+        }
         ALARM_KK.matchEntire(text)?.let { m ->
             var h = numeral(m.groupValues[2]) ?: return@let
             val min = if (m.groupValues[3].isNotEmpty()) 30 else 0
@@ -63,12 +73,14 @@ class IntentParser {
         SMS.matchEntire(orig)?.let { return LocalIntent.DraftSms(normalizeNumber(it.groupValues[1]), it.groupValues[2].trim()) }
         CALL.matchEntire(orig)?.let { return LocalIntent.Call(normalizeNumber(it.groupValues[1])) }
         CALL_SOV.matchEntire(orig)?.let { return LocalIntent.Call(normalizeNumber(it.groupValues[1])) }
+        // Phase 2: Kazakh verb-final reminders («бес минуттан кейін еске сал …»), «через N минут напомни», no-text reminders.
+        KazakhTime.reminder(text)?.let { return LocalIntent.Reminder(it.delayMinutes, it.text) }
         REMINDER.matchEntire(orig)?.let { m ->
             val n = m.groupValues[1].toLong()
             val unit = m.groupValues[2].lowercase()
             val hours = unit.startsWith("сағ") || unit.startsWith("час") || unit.startsWith("hour") || unit == "h"
             val minutes = if (hours) n * 60 else n
-            if (minutes in 1..(60L * 24 * 30)) return LocalIntent.Reminder(minutes, m.groupValues[3].trim())
+            if (minutes in 1..(60L * 24 * 30)) return LocalIntent.Reminder(minutes, KazakhTime.cleanReminderText(m.groupValues[3]))
         }
         if (CALL_BACK.containsMatchIn(text) && text.none { it.isDigit() }) return LocalIntent.CallBack
         if (CALLS.containsMatchIn(text)) return LocalIntent.ListCalls
