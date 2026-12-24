@@ -1,0 +1,17 @@
+Dos (Kazakh for "friend") is a voice assistant for Android that does its work on the phone. The core app has no INTERNET permission at all, so it cannot send your voice, messages, contacts or screen anywhere.
+
+Features:
+* Offline speech recognition (Vosk and Whisper), wake word and owner voice verification
+* Understands and answers in Kazakh, Russian and English
+* Optional offline language model (llama.cpp) running on the device
+* Everyday actions: open apps by spoken name, alarms, reminders, calls, SMS drafts, WhatsApp calls and messages, reading messenger notifications aloud
+* Banking and payment apps are blocked: Dos never opens or controls them
+* Anti-scam SMS protection that masks OTP/PIN/CVV codes and card numbers
+* Sensitive actions (calls, SMS, messages) require fingerprint or face confirmation
+* Only the phone owner can give commands
+
+Optional online AI: a separate companion app, "Dos gateway", can connect to online AI services. It is not required, has only the INTERNET permission and cannot perform any action on the phone. Answers from online AI are shown as text only and are never executed as commands.
+
+Speech and language models are downloaded by the user from their official sources when needed; the core app itself has no network access.
+
+Free software, licensed under AGPL-3.0.
