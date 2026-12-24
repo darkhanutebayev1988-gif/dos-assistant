@@ -14,6 +14,8 @@ class BankingDenylist(extraPackages: Collection<String> = emptyList()) {
         if (lbl.isNotEmpty() && LABEL_KEYWORDS.any { lbl.contains(it) }) return true
         if (pkg.isNotEmpty() && EXTRA_PACKAGE_KEYWORDS.any { pkg.contains(it) }) return true
         if (lbl.isNotEmpty() && BRAND_ALIASES.any { lbl.contains(it) }) return true
+        // Generic-looking brand names as a label: whole label or a whole word of it ("Wise", "Click Super App").
+        if (lbl.isNotEmpty() && lbl.split(Regex("[^\\p{L}\\p{N}]+")).any { it in LABEL_WORDS }) return true
         return false
     }
 
@@ -23,8 +25,8 @@ class BankingDenylist(extraPackages: Collection<String> = emptyList()) {
         if (isDenied(null, q) || extra.any { q.contains(it) }) return true
         if (BRAND_ALIASES.any { q.contains(it) }) return true
         val words = q.split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
-        // whole word, or the word with a short Kazakh/Russian case ending («вайсқа», «кликті»)
-        return words.any { w -> QUERY_WORDS.any { b -> w == b || (w.startsWith(b) && w.length - b.length <= 3) } } ||
+        // whole word, or the word with a Kazakh/Russian case ending («вайсқа», «кликті», «wise-ты»)
+        return words.any { w -> QUERY_WORDS.any { b -> w == b || (w.startsWith(b) && w.removePrefix(b) in CASE_ENDINGS) } } ||
             KNOWN_PACKAGES.any { it in words } || extra.any { it in words }
     }
 
@@ -75,6 +77,14 @@ class BankingDenylist(extraPackages: Collection<String> = emptyList()) {
         /** Generic-looking brand names matched only as a whole word of the query («wise аш», «клик аш»). */
         val QUERY_WORDS = setOf(
             "wise", "click", "клик", "revolut", "револют", "револут", "payme", "xazna", "venmo",
+        )
+        /** Generic-looking brand names that deny an app when they appear as a whole word of its label. */
+        val LABEL_WORDS = setOf("wise", "click", "клик")
+        /** Kazakh / Russian case endings allowed after a [QUERY_WORDS] brand in a spoken query. */
+        val CASE_ENDINGS = setOf(
+            "ты", "ті", "ды", "ді", "ны", "ні", "қа", "ке", "ға", "ге", "та", "те", "да", "де", "тың", "тің", "дың", "дің",
+            "ның", "нің", "тан", "тен", "дан", "ден", "нан", "нен", "мен", "бен", "пен", "ы", "і", "н",
+            "а", "у", "е", "ом", "ой", "ым",
         )
         /** Package-name fragments of payment apps whose names contain no generic banking keyword. */
         val EXTRA_PACKAGE_KEYWORDS = listOf("revolut", "transferwise", "remitly", "westernunion", "clickuz", "skrillpayments")
