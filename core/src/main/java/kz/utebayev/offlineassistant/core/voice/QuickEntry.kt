@@ -1,5 +1,6 @@
 package kz.utebayev.offlineassistant.core.voice
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -22,7 +23,8 @@ class ListenTileService : TileService() {
     }
     override fun onClick() {
         if (Build.VERSION.SDK_INT >= 34) startActivityAndCollapse(listenPending(this, 11))
-        else @Suppress("DEPRECATION") startActivityAndCollapse(listenIntent(this))
+        // Pre-Android 14 only: the PendingIntent overload does not exist there. Lint cannot see the version check on the else branch.
+        else @SuppressLint("StartActivityAndCollapseDeprecated") @Suppress("DEPRECATION") startActivityAndCollapse(listenIntent(this))
     }
 }
 

@@ -33,6 +33,22 @@ object ScamDetector {
         Rule("en: share the code", "(?:share|tell|send|give)\\s+(?:me\\s+|us\\s+)?(?:the\\s+|your\\s+)?(?:code|otp|pin|cvv)", 5),
         Rule("link", "(?:https?://|www\\.)\\S+|(?:bit\\.ly|clck\\.ru|tinyurl\\.com|cutt\\.ly)/", 2),
         Rule("bank name", "(?:kaspi|каспи|halyk|халық|халык|jusan|freedom|forte|bcc|egov)", 1),
+        // Phase 1 (#2): fake delivery / customs
+        Rule("kk: сәлемдеме/кеден", "(?:сәлемдеме|жеткізу|посылка)(?:[\\s\\S]{0,60})(?:кеден|баж|ұстал|кешіктіріл|мекенжай[\\p{L}]*\\s+(?:қате|дұрыс\\s+емес)|жеткізу\\s+ақы)", 3),
+        Rule("ru: посылка/таможня", "(?:посылк|посыл|отправлени|доставк)[\\p{L}\\p{N}_]*[\\s\\S]{0,60}?(?:таможн|задержан|удержан|адрес\\s+(?:указан\\s+)?(?:неверн|некорректн|неполн)|не\\s+удалось\\s+доставить|ожидает\\s+оплат)", 3),
+        Rule("en: parcel/customs", "(?:parcel|package|delivery|shipment)[\\s\\S]{0,60}?(?:customs|on\\s+hold|held|address\\s+(?:is\\s+)?(?:incorrect|incomplete|invalid)|delivery\\s+fee|failed\\s+delivery|unable\\s+to\\s+deliver)", 3),
+        Rule("pay fee link", "(?:төлеңіз|оплатите|оплатить|pay)\\s*[\\s\\S]{0,40}?(?:https?://|www\\.|\\.(?:kz|ru|com|xyz|top|info)/)", 2),
+        // Phase 1 (#2): government / tax / fines / eGov impersonation
+        Rule("kk: салық/айыппұл", "(?:салық|айыппұл|берешек)[\\p{L}\\p{N}_]*[\\s\\S]{0,50}?(?:төлеңіз|төлеу керек|төлемесе|өтеңіз|өтемесе|қарыз)", 3),
+        Rule("ru: налог/штраф/задолженность", "(?:налог|штраф|задолженност|недоимк)[\\p{L}\\p{N}_]*[\\s\\S]{0,50}?(?:оплат|погас|взыск|арест)", 3),
+        Rule("en: tax/fine", "(?:tax|fine|penalty|refund)[\\s\\S]{0,50}?(?:pay|overdue|outstanding|claim|unpaid)", 3),
+        Rule("egov impersonation", "(?:egov|егов|e-gov|цон)[\\s\\S]{0,60}?(?:код|пароль|растау|подтвер|заблок|бұғат|войдите|кіріңіз)", 3),
+        // Phase 1 (#2): account / SIM / bonus impersonation
+        Rule("kk: аккаунт бұғатталады", "(?:аккаунт|тіркелгі|нөмір)[\\p{L}\\p{N}_]*[\\s\\S]{0,40}?(?:бұғатталады|жойыл|өшіріл|блоктал)", 3),
+        Rule("ru: аккаунт будет заблокирован", "(?:аккаунт|учетн[\\p{L}]*\\s+запись|номер)[\\s\\S]{0,40}?(?:будет\\s+(?:заблокирован|удален|удалён|отключен|отключён)|заблокируют)", 3),
+        Rule("en: account suspended", "(?:account|number)\\s+(?:will\\s+be\\s+|has\\s+been\\s+)?(?:suspended|locked|disabled|deactivated|closed)", 3),
+        Rule("bonus expiry", "(?:бонус|bonus)[\\p{L}\\p{N}_]*[\\s\\S]{0,40}?(?:сгор|жойыл|өшіп|expire)", 2),
+        Rule("confirm identity", "(?:растаңыз|растау\\s+үшін|подтвердите\\s+(?:личность|данные|аккаунт)|confirm\\s+(?:your\\s+)?(?:identity|account|details)|verify\\s+your\\s+(?:account|identity))", 2),
     )
 
     fun analyze(text: String): ScamVerdict {

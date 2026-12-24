@@ -1,0 +1,6 @@
+First public release with the phase 1 update:
+* More banking and payment apps blocked (regional and international)
+* More KK/RU/EN scam SMS patterns, with false-positive checks
+* Better Russian spoken app names (case forms)
+* Fixes for common speech-recognition mistakes
+* Complete Russian UI translations

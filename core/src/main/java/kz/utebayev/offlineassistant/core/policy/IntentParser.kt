@@ -5,7 +5,7 @@ import kz.utebayev.offlineassistant.core.util.rxI
 /** Rule-based local intents (Kazakh, Russian, English). Stage 3 can add a local LLM behind LocalLlm. */
 class IntentParser {
     fun parse(raw: String): LocalIntent? {
-        val text = CommandNorm.normalize(CommandFuzzy.fix(kz.utebayev.offlineassistant.core.voice.VoiceText.normalize(raw)))
+        val text = CommandNorm.normalize(CommandFuzzy.fix(kz.utebayev.offlineassistant.core.voice.BuiltinCorrections.apply(kz.utebayev.offlineassistant.core.voice.VoiceText.normalize(raw))))
         if (text.isEmpty()) return null
         if (text in HELP_WORDS || raw.trim() == "?") return LocalIntent.Help
         if (text in ASK_WORDS) return LocalIntent.AskNeedsQuestion
