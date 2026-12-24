@@ -42,7 +42,7 @@ object KazakhLetters {
     private val NOUNS: List<String> = listOf(
         "сағат", "минут", "секунд", "жеті", "сегіз", "тоғыз", "жиырма", "қырық", "жарым", "жарты", "ертең",
         "қоңырау", "хабарлама", "қолданба", "экран", "батырма", "түйме", "тізім", "оятқыш", "дауыс", "сұрақ",
-        "телеграм", "инстаграм", "ютуб", "камера", "галерея", "калькулятор", "күнтізбе", "параметр", "баптау",
+        "ватсап", "телеграм", "инстаграм", "ютуб", "камера", "галерея", "калькулятор", "күнтізбе", "параметр", "баптау",
     )
     private val ENDINGS: List<String> = listOf(
         "да", "де", "та", "те", "ға", "ге", "қа", "ке", "на", "не", "ды", "ді", "ты", "ті", "ны", "ні",
@@ -111,8 +111,11 @@ object KazakhLetters {
         // Short verb «кір» (3 letters, below the length limit): only right after a word with a Kazakh dative ending,
         // «телеграмға кир» -> «телеграмға кір». «кир» elsewhere (names, other words) is untouched.
         result = KIR.replace(result) { m -> m.groupValues[1] + "кір" + m.groupValues[2] }
+        // Short numeral «бір» (3 letters): only directly before «жарым», «бир жарым сағаттан кейін» -> «бір жарым …».
+        result = BIR_ZHARYM.replace(result) { m -> "бір" + m.groupValues[1] }
         return result
     }
 
+    private val BIR_ZHARYM = Regex("(?<!\\p{L})бир(\\s+жарым\\p{L}*)(?!\\p{L})", RegexOption.IGNORE_CASE)
     private val KIR = Regex("(\\p{L}{2,}(?:ға|ге|қа|ке|на|не)\\s+)кир(ші|іңіз|сеңші)?(?!\\p{L})", RegexOption.IGNORE_CASE)
 }

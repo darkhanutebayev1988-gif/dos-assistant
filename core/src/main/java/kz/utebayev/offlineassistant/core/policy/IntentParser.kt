@@ -5,7 +5,7 @@ import kz.utebayev.offlineassistant.core.util.rxI
 /** Rule-based local intents (Kazakh, Russian, English). Stage 3 can add a local LLM behind LocalLlm. */
 class IntentParser {
     fun parse(raw: String): LocalIntent? {
-        val text = CommandNorm.normalize(CommandFuzzy.fix(kz.utebayev.offlineassistant.core.voice.BuiltinCorrections.apply(kz.utebayev.offlineassistant.core.voice.KazakhLetters.apply(kz.utebayev.offlineassistant.core.voice.VoiceText.normalize(raw)))))
+        val text = CommandNorm.normalize(CommandFuzzy.fix(kz.utebayev.offlineassistant.core.voice.BuiltinCorrections.apply(kz.utebayev.offlineassistant.core.voice.VoiceText.normalize(kz.utebayev.offlineassistant.core.voice.KazakhLetters.apply(raw)))))
         if (text.isEmpty()) return null
         if (text in HELP_WORDS || raw.trim() == "?") return LocalIntent.Help
         if (text in ASK_WORDS) return LocalIntent.AskNeedsQuestion
@@ -93,14 +93,24 @@ class IntentParser {
         if (SCREEN_RECENTS.matches(text)) return LocalIntent.ScreenRecents
         if (SCREEN_SCROLL_DOWN.matches(text)) return LocalIntent.ScreenScroll(down = true)
         if (SCREEN_SCROLL_UP.matches(text)) return LocalIntent.ScreenScroll(down = false)
-        OPEN.matchEntire(orig)?.let { return LocalIntent.OpenApp(it.groupValues[1].trim()) }
-        OPEN_SOV.matchEntire(orig)?.let { return LocalIntent.OpenApp(it.groupValues[1].trim()) }
-        OPEN_KIR.matchEntire(orig)?.let { return LocalIntent.OpenApp(it.groupValues[1].trim()) }
-        OPEN_RU.matchEntire(orig)?.let { return LocalIntent.OpenApp(it.groupValues[1].trim()) }
+        openAppQuery(orig)?.let { return LocalIntent.OpenApp(it) }
+        // Phase 2: «телеграмга кир» — the Kazakh letters were restored only in `text` («телеграмға кір»), while the
+        // open-app patterns above read the untouched `orig`. Retry them on the restored command text. The restored
+        // text has passed the same negation checks above, and the app name still goes through BankingDenylist.
+        if (text != orig.lowercase()) openAppQuery(text)?.let { return LocalIntent.OpenApp(it) }
         (SCREEN_TAP_SVO.matchEntire(orig) ?: SCREEN_TAP_SOV.matchEntire(orig))?.let { m ->
             val label = m.groupValues[1].trim(' ', '"', '\'', '«', '»', '.', ',', '!', '?')
             if (label.isNotEmpty()) return LocalIntent.ScreenTap(label)
         }
+        return null
+    }
+
+    /** App name of an open-app command («аш X», «X аш», «X-қа кір», «зайди в X»), or null. */
+    private fun openAppQuery(src: String): String? {
+        OPEN.matchEntire(src)?.let { return it.groupValues[1].trim() }
+        OPEN_SOV.matchEntire(src)?.let { return it.groupValues[1].trim() }
+        OPEN_KIR.matchEntire(src)?.let { return it.groupValues[1].trim() }
+        OPEN_RU.matchEntire(src)?.let { return it.groupValues[1].trim() }
         return null
     }
 

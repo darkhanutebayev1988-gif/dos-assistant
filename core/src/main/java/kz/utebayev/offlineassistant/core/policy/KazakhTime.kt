@@ -35,6 +35,16 @@ object KazakhTime {
         "^" + KK_VERB + "\\s+(?:через|in|after)?\\s*(\\d{1,4})\\s*(минут\\p{L}*|сағат\\p{L}*|час\\p{L}*)(?:\\s+(?:кейін|соң|сон|later|after))?$"
     )
 
+    /** Mixed kk/ru: «напомни [N] [жарым] минуттан/сағаттан кейін/соң [text]». */
+    private val RU_VERB_KK_TIME = kz.utebayev.offlineassistant.core.util.rxI(
+        "^" + LEAD + "(?:напомни(?:те)?|remind(?:\\s+me)?)\\s+(?:(\\d{1,4})\\s+)?(жарым|жарты)?\\s*(минут|секунд|сағат)(?:тан|тен|дан|ден|нан|нен)\\s+(?:кейін|соң|сон)(?:\\s*[:,—-]?\\s*(.+))?$"
+    )
+
+    /** Mixed kk/ru: «через N минут/часов еске сал [text]» / «через полчаса еске сал». */
+    private val RU_TIME_KK_VERB = kz.utebayev.offlineassistant.core.util.rxI(
+        "^" + LEAD + "через\\s+(?:(\\d{1,4})\\s+)?(пол)?(минут\\p{L}*|час\\p{L}*|полчаса)\\s+" + VERB + "(?:\\s*[:,—-]?\\s*(.+))?$"
+    )
+
     private val TRAIL_AFTER = kz.utebayev.offlineassistant.core.util.rxI("^(?:соң|сон)\\s+")
 
     fun reminder(text: String): Reminder? {
@@ -52,6 +62,30 @@ object KazakhTime {
             if (minutes in 1..(60L * 24 * 30)) return Reminder(minutes, m.groupValues[4].trim())
         }
         RU_REV.matchEntire(t)?.let { m ->
+            val half = m.groupValues[2].isNotEmpty() || m.groupValues[3] == "полчаса"
+            val hours = m.groupValues[3].startsWith("час")
+            val n = m.groupValues[1].ifEmpty { "1" }.toLongOrNull() ?: return null
+            val minutes = when {
+                half && m.groupValues[1].isEmpty() -> 30
+                half -> return null
+                hours -> n * 60
+                else -> n
+            }
+            if (minutes in 1..(60L * 24 * 30)) return Reminder(minutes, m.groupValues[4].trim())
+        }
+        RU_VERB_KK_TIME.matchEntire(t)?.let { m ->
+            val n = m.groupValues[1].ifEmpty { "1" }.toLongOrNull() ?: return null
+            val half = m.groupValues[2].isNotEmpty()
+            val unit = m.groupValues[3]
+            val minutes = when (unit) {
+                "сағат" -> if (half) (if (m.groupValues[1].isEmpty()) 30 else n * 60 + 30) else n * 60
+                "секунд" -> return null
+                else -> { if (half) return null; n }
+            }
+            if (m.groupValues[1].isEmpty() && !half && unit == "сағат") return@let
+            if (minutes in 1..(60L * 24 * 30)) return Reminder(minutes, m.groupValues[4].trim())
+        }
+        RU_TIME_KK_VERB.matchEntire(t)?.let { m ->
             val half = m.groupValues[2].isNotEmpty() || m.groupValues[3] == "полчаса"
             val hours = m.groupValues[3].startsWith("час")
             val n = m.groupValues[1].ifEmpty { "1" }.toLongOrNull() ?: return null
